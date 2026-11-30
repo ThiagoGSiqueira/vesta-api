@@ -25,15 +25,15 @@ public class EventService {
 
     @Transactional
     public EventResponseDTO createEvent(EventCreateDTO request, User user) {
-        Event eventEntity = eventMapper.toEntity(request, user);
-        eventRepository.save(eventEntity);
-        return eventMapper.toResponseDto(eventEntity);
+        Event event = eventMapper.toEntity(request, user);
+        eventRepository.save(event);
+        return eventMapper.toResponseDto(event);
     }
 
     @Transactional(readOnly = true)
     public EventResponseDTO getById(Long id, User user) {
-        Event eventEntity = findByIdAndUser(id, user);
-        return eventMapper.toResponseDto(eventEntity);
+        Event event = findByIdAndUser(id, user);
+        return eventMapper.toResponseDto(event);
     }
 
     @Transactional(readOnly = true)
@@ -53,13 +53,13 @@ public class EventService {
 
     @Transactional
     public EventResponseDTO update(Long id, EventUpdateDTO request, User user) {
-        Event eventEntity = findByIdAndUser(id, user);
+        Event event = findByIdAndUser(id, user);
 
-        eventEntity.renameClient(request.clientName());
-        eventEntity.changeContact(request.contact());
-        eventEntity.reschedule(request.scheduledDate());
+        event.renameClient(request.clientName());
+        event.changeContact(request.contact());
+        event.reschedule(request.scheduledDate());
 
-        return eventMapper.toResponseDto(eventEntity);
+        return eventMapper.toResponseDto(event);
     }
 
     @Transactional
@@ -70,9 +70,9 @@ public class EventService {
 
     @Transactional
     public EventResponseDTO changeStatus(Long id, EventUpdateStatusDTO request, User user) {
-        Event eventEntity = findByIdAndUser(id, user);
-        eventEntity.changeStatus(request.status());
-        return eventMapper.toResponseDto(eventEntity);
+        Event event = findByIdAndUser(id, user);
+        event.changeStatus(request.status());
+        return eventMapper.toResponseDto(event);
     }
 
     private Event findByIdAndUser(Long id, User user) {
