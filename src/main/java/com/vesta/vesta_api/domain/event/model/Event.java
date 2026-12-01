@@ -89,6 +89,19 @@ public class Event {
     }
 
     public void changeStatus(EventStatus status) {
+
+        if(!this.status.canTransitionTo(status)) {
+            throw new BusinessRuleException(String.format("Você não pode alterar o status de %s para %s", this.status, status));
+        }
+
+        if(this.status == status) {
+            throw new BusinessRuleException(String.format("O estado atual já é %s", status));
+        }
+
+        if(this.status == null) {
+            throw new BusinessRuleException("A data não pode ser nula.");
+        }
+
         this.status = status;
     }
 
