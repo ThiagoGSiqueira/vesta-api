@@ -1,0 +1,28 @@
+package com.vesta.vesta_api.domain.item.controller;
+
+import com.vesta.vesta_api.domain.item.dto.ItemCreateDTO;
+import com.vesta.vesta_api.domain.item.dto.ItemResponseDTO;
+import com.vesta.vesta_api.domain.item.service.ItemService;
+import com.vesta.vesta_api.domain.user.model.User;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+@RequiredArgsConstructor
+
+@RequestMapping("api/v1/events")
+@RestController
+public class ItemController {
+
+    private final ItemService itemService;
+
+    @PostMapping("{eventId}/items")
+    public ResponseEntity<ItemResponseDTO> create(@PathVariable Long eventId, @Valid @RequestBody ItemCreateDTO request, @AuthenticationPrincipal User user) {
+        ItemResponseDTO response = itemService.create(request, eventId, user);
+
+        return ResponseEntity.ok(response);
+    }
+
+}

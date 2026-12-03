@@ -75,7 +75,7 @@ public class EventService {
         return eventMapper.toResponseDto(event);
     }
 
-    private Event findByIdAndUser(Long id, User user) {
+    public Event findByIdAndUser(Long id, User user) {
         return eventRepository.findByIdAndUser(id, user).
                 orElseThrow(() -> new ResourceNotFoundException("Evento não encontrado."));
     }
