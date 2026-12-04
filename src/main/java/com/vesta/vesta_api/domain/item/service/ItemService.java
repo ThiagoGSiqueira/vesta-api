@@ -12,6 +12,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 
 @Service
@@ -28,5 +30,12 @@ public class ItemService {
         itemRepository.save(item);
 
         return itemMapper.toResponseDto(item);
+    }
+
+    @Transactional(readOnly = true)
+    public List<ItemResponseDTO> findAllByEventId(Long eventId, User user) {
+        Event event = eventService.findByIdAndUser(eventId, user);
+        List<Item> items = itemRepository.findByEventId(event.getId());
+        return items.stream().map(itemMapper::toResponseDto).toList();
     }
 }

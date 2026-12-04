@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RequiredArgsConstructor
 
 @RequestMapping("api/v1/events")
@@ -25,4 +27,10 @@ public class ItemController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("{eventId}/items")
+    public ResponseEntity<List<ItemResponseDTO>> getByEventId(@PathVariable Long eventId, @AuthenticationPrincipal User user) {
+        List<ItemResponseDTO> response = itemService.findAllByEventId(eventId, user);
+
+        return ResponseEntity.ok(response);
+    }
 }
