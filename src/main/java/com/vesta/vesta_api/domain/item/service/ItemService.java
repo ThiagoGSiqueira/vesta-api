@@ -9,6 +9,7 @@ import com.vesta.vesta_api.domain.item.mapper.ItemMapper;
 import com.vesta.vesta_api.domain.item.model.Item;
 import com.vesta.vesta_api.domain.item.repository.ItemRepository;
 import com.vesta.vesta_api.domain.user.model.User;
+import com.vesta.vesta_api.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,12 +44,24 @@ public class ItemService {
     @Transactional
     public ItemResponseDTO update(ItemUpdateDTO request, Long eventId, Long itemId, User user) {
         Event event = eventService.findByIdAndUser(eventId, user);
-        Item item = itemRepository.findByIdAndEventId(itemId, event.getId()).orElseThrow();
+        Item item = findByIdAndEventId(itemId, event.getId());
 
         item.renameItem(request.name());
         item.changeUnitPrice(request.unitPrice());
         item.changeQuantity(request.quantity());
 
         return itemMapper.toResponseDto(item);
+    }
+
+    @Transactional
+    public void delete(Long eventId, Long itemId, User user) {
+        Event event = eventService.findByIdAndUser(eventId, user);
+        Item item = findByIdAndEventId(itemId, event.getId());
+        itemRepository.delete(item);
+    }
+
+    public Item findByIdAndEventId(Long itemId, Long eventId) {
+        return itemRepository.findByIdAndEventId(itemId, eventId).
+                orElseThrow(() -> new ResourceNotFoundException("Item não encontrado."));
     }
 }

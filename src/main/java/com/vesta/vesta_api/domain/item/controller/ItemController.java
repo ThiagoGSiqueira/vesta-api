@@ -41,4 +41,11 @@ public class ItemController {
 
         return ResponseEntity.ok(response);
     }
-}
+
+    @DeleteMapping("{eventId}/items/{itemId}")
+    public ResponseEntity<Void> delete(@PathVariable Long eventId, @PathVariable Long itemId, @AuthenticationPrincipal User user) {
+        itemService.delete(eventId, itemId, user);
+
+        return ResponseEntity.noContent().build();
+    }
+ }
