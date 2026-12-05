@@ -1,0 +1,12 @@
+package com.vesta.vesta_api.domain.item.repository;
+
+import com.vesta.vesta_api.domain.item.model.Item;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+import java.util.Optional;
+
+public interface ItemRepository extends JpaRepository<Item, Long> {
+    List<Item> findByEventId(Long eventId);
+    Optional<Item> findByIdAndEventId(Long itemId, Long eventId);
+}
