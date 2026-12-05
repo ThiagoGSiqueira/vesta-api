@@ -17,6 +17,8 @@ public record ItemCreateDTO(
         Integer quantity
 ) {
     public ItemCreateDTO {
-        quantity = (quantity == null) ? 1 : quantity;
+        if(quantity == null) {
+            quantity = 1;
+        }
     }
 }

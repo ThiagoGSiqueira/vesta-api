@@ -2,6 +2,7 @@ package com.vesta.vesta_api.domain.item.controller;
 
 import com.vesta.vesta_api.domain.item.dto.ItemCreateDTO;
 import com.vesta.vesta_api.domain.item.dto.ItemResponseDTO;
+import com.vesta.vesta_api.domain.item.dto.ItemUpdateDTO;
 import com.vesta.vesta_api.domain.item.service.ItemService;
 import com.vesta.vesta_api.domain.user.model.User;
 import jakarta.validation.Valid;
@@ -21,7 +22,7 @@ public class ItemController {
     private final ItemService itemService;
 
     @PostMapping("{eventId}/items")
-    public ResponseEntity<ItemResponseDTO> create(@PathVariable Long eventId, @Valid @RequestBody ItemCreateDTO request, @AuthenticationPrincipal User user) {
+    public ResponseEntity<ItemResponseDTO> create(@Valid @RequestBody ItemCreateDTO request, @PathVariable Long eventId,  @AuthenticationPrincipal User user) {
         ItemResponseDTO response = itemService.create(request, eventId, user);
 
         return ResponseEntity.ok(response);
@@ -30,6 +31,13 @@ public class ItemController {
     @GetMapping("{eventId}/items")
     public ResponseEntity<List<ItemResponseDTO>> getByEventId(@PathVariable Long eventId, @AuthenticationPrincipal User user) {
         List<ItemResponseDTO> response = itemService.findAllByEventId(eventId, user);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping("{eventId}/items/{itemId}")
+    public ResponseEntity<ItemResponseDTO> update(@Valid @RequestBody ItemUpdateDTO request, @PathVariable Long eventId, @PathVariable Long itemId, @AuthenticationPrincipal User user) {
+        ItemResponseDTO response = itemService.update(request, eventId, itemId, user);
 
         return ResponseEntity.ok(response);
     }

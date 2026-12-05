@@ -55,6 +55,26 @@ public class Item {
         return new Item(event, name, unitPrice, quantity);
      }
 
+     public void renameItem(String newName) {
+        if(newName != null) {
+            this.name = validateName(newName);
+        }
+     }
+
+     public void changeUnitPrice(BigDecimal unitPrice) {
+        if (unitPrice != null) {
+            validateUnitPrice(unitPrice);
+            this.unitPrice = unitPrice;
+        }
+     }
+
+     public void changeQuantity(Integer quantity) {
+        if (quantity != null) {
+            validateQuantity(quantity);
+            this.quantity = quantity;
+        }
+     }
+
     public BigDecimal getSubtotal() {
         return unitPrice.multiply(BigDecimal.valueOf(quantity));
     }
