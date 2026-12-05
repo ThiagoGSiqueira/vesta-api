@@ -10,7 +10,7 @@ public record ItemCreateDTO(
         String name,
 
         @NotNull(message = "O preço unitário não pode ser vazio.")
-        @PositiveOrZero(message = "O valor deve ser 0 ou maior.")
+        @PositiveOrZero(message = "O valor deve ser igual ou maior que zero.")
         BigDecimal unitPrice,
 
         @Positive(message = "A quantidade deve ser maior que zero.")

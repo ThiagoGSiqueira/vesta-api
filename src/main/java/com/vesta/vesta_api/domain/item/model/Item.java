@@ -4,13 +4,13 @@ import com.vesta.vesta_api.domain.event.model.Event;
 import com.vesta.vesta_api.exception.BusinessRuleException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.PositiveOrZero;
-import lombok.Builder;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 
 @Entity
@@ -34,20 +34,62 @@ public class Item {
     @Column(nullable = false)
     private Integer quantity = 1;
 
-    @Builder
-    public Item(Event event, String name, BigDecimal unitPrice, Integer quantity) {
+    private Item(Event event, String name, BigDecimal unitPrice, Integer quantity) {
         this.event = event;
         this.name = name;
         this.unitPrice = unitPrice;
-        if (quantity == null) {
-            quantity = 1;
-        } else if (quantity < 1) {
-            throw new BusinessRuleException("A quantidade deve ser maior que zero.");
-        }
         this.quantity = quantity;
     }
 
+    public static Item create(Event event, String name, BigDecimal unitPrice, Integer quantity) {
+        if (event == null) {
+            throw new BusinessRuleException("O evento não pode ser nulo.");
+        }
+
+        name = validateName(name);
+
+        validateUnitPrice(unitPrice);
+
+        quantity = validateQuantity(quantity);
+
+        return new Item(event, name, unitPrice, quantity);
+     }
+
     public BigDecimal getSubtotal() {
         return unitPrice.multiply(BigDecimal.valueOf(quantity));
+    }
+
+    private static String validateName(String name) {
+
+        String cleanName = (name == null) ? null : name.trim();
+
+        if(cleanName == null || cleanName.isEmpty()) {
+            throw new BusinessRuleException("O nome do item não pode ser vazio.");
+        }
+        if(cleanName.length() < 3 || cleanName.length() > 150) {
+            throw new BusinessRuleException("O nome do item deve conter entre 3 e 150 caracteres.");
+        }
+
+        return cleanName;
+    }
+
+    private static void validateUnitPrice(BigDecimal unitPrice) {
+        if(unitPrice == null) {
+            throw new BusinessRuleException("O preço unitário não pode ser vazio.");
+        }
+        if(unitPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessRuleException("O valor deve ser igual ou maior que zero.");
+        }
+    }
+
+    private static Integer validateQuantity(Integer quantity) {
+        if(quantity == null) {
+            return 1;
+        }
+
+        if(quantity <= 0) {
+            throw new BusinessRuleException("A quantidade deve ser maior que zero.");
+        }
+        return quantity;
     }
 }

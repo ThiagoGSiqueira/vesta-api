@@ -9,11 +9,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ItemMapper {
     public Item toEntity(ItemCreateDTO request, Event event) {
-        return Item.builder().event(event).
-                name(request.name()).
-                unitPrice(request.unitPrice()).
-                quantity(request.quantity()).
-                build();
+        return Item.create(event, request.name(), request.unitPrice(), request.quantity());
     }
 
     public ItemResponseDTO toResponseDto(Item request) {
