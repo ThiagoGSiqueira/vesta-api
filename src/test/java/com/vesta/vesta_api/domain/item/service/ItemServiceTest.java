@@ -17,6 +17,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -81,6 +82,41 @@ public class ItemServiceTest {
 
         assertEquals("Evento não encontrado.", e.getMessage());
         verify(itemRepository, never()).save(any(Item.class));
+    }
+
+    @Test
+    void shouldReturnAllItemsByEventId() {
+        Event event = buildEvent();
+        ReflectionTestUtils.setField(event, "id", 1L);
+
+        Item firstItem = buildItem(event);
+        Item secondItem = buildItem(event);
+        ReflectionTestUtils.setField(secondItem, "name", "itemTest2");
+
+        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(itemRepository.findByEventId(1L)).thenReturn(List.of(firstItem, secondItem));
+
+        List<ItemResponseDTO> response = itemService.findAllByEventId(1L, USER);
+
+        assertEquals(2, response.size());
+        assertEquals(ITEM_NAME, response.get(0).name());
+        assertEquals("itemTest2", response.get(1).name());
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundExceptionWhenEventDoesNotExistOnFindAll() {
+        when(eventService.findByIdAndUser(1L, USER)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
+
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
+                itemService.findAllByEventId(1L, USER)
+        );
+
+        assertEquals("Evento não encontrado.", e.getMessage());
+        verifyNoInteractions(itemRepository);
+    }
+
+    private Item buildItem(Event event) {
+        return Item.create(event, ITEM_NAME, UNIT_PRICE, QUANTITY);
     }
 
     private Event buildEvent() {
