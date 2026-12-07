@@ -168,6 +168,49 @@ public class ItemServiceTest {
         assertEquals("Item não encontrado.", e.getMessage());
     }
 
+    @Test
+    void shouldDeleteItem() {
+        Event event = buildEvent();
+        ReflectionTestUtils.setField(event, "id", 1L);
+
+        Item item = buildItem(event);
+
+        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(itemRepository.findByIdAndEventId(1L, 1L)).thenReturn(Optional.of(item));
+
+        itemService.delete(1L, 1L, USER);
+
+        verify(itemRepository).delete(item);
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundExceptionWhenEventDoesNotExistOnDelete() {
+        when(eventService.findByIdAndUser(1L, USER)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
+
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
+                itemService.delete(1L, 1L, USER)
+        );
+
+        assertEquals("Evento não encontrado.", e.getMessage());
+        verifyNoInteractions(itemRepository);
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundExceptionWhenItemDoesNotExistOnDelete() {
+        Event event = buildEvent();
+        ReflectionTestUtils.setField(event, "id", 1L);
+
+        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(itemRepository.findByIdAndEventId(1L, 1L)).thenReturn(Optional.empty());
+
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
+                itemService.delete(1L, 1L, USER)
+        );
+
+        assertEquals("Item não encontrado.", e.getMessage());
+        verify(itemRepository, never()).delete(any(Item.class));
+    }
+
     private Item buildItem(Event event) {
         return Item.create(event, ITEM_NAME, UNIT_PRICE, QUANTITY);
     }
