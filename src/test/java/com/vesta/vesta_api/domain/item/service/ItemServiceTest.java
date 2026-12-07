@@ -4,6 +4,7 @@ import com.vesta.vesta_api.domain.event.model.Event;
 import com.vesta.vesta_api.domain.event.service.EventService;
 import com.vesta.vesta_api.domain.item.dto.ItemCreateDTO;
 import com.vesta.vesta_api.domain.item.dto.ItemResponseDTO;
+import com.vesta.vesta_api.domain.item.dto.ItemUpdateDTO;
 import com.vesta.vesta_api.domain.item.mapper.ItemMapper;
 import com.vesta.vesta_api.domain.item.model.Item;
 import com.vesta.vesta_api.domain.item.repository.ItemRepository;
@@ -18,6 +19,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -113,6 +115,57 @@ public class ItemServiceTest {
 
         assertEquals("Evento não encontrado.", e.getMessage());
         verifyNoInteractions(itemRepository);
+    }
+
+    @Test
+    void shouldUpdateItem() {
+        Event event = buildEvent();
+
+        Item item = buildItem(event);
+        ReflectionTestUtils.setField(item, "id", 1L);
+
+        ItemUpdateDTO request = new ItemUpdateDTO("NewItemName", new BigDecimal("75.00"), 5);
+
+        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(itemRepository.findByIdAndEventId(1L, 1L)).thenReturn(Optional.of(item));
+
+        ItemResponseDTO response = itemService.update(request, 1L, 1L, USER);
+
+        assertEquals(1L, response.id());
+        assertEquals("NewItemName", response.name());
+        assertEquals(new BigDecimal("75.00"), response.unitPrice());
+        assertEquals(5, response.quantity());
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundExceptionWhenEventDoesNotExistOnUpdate() {
+        ItemUpdateDTO request = new ItemUpdateDTO("NewItemName", new BigDecimal("75.00"), 5);
+
+        when(eventService.findByIdAndUser(1L, USER)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
+
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
+                itemService.update(request, 1L, 1L, USER)
+        );
+
+        assertEquals("Evento não encontrado.", e.getMessage());
+        verifyNoInteractions(itemRepository);
+    }
+
+    @Test
+    void shouldThrowResourceNotFoundExceptionWhenItemDoesNotExistOnUpdate() {
+        Event event = buildEvent();
+        ReflectionTestUtils.setField(event, "id", 1L);
+
+        ItemUpdateDTO request = new ItemUpdateDTO("NewItemName", new BigDecimal("75.00"), 5);
+
+        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(itemRepository.findByIdAndEventId(1L, 1L)).thenReturn(Optional.empty());
+
+        ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
+                itemService.update(request, 1L, 1L, USER)
+        );
+
+        assertEquals("Item não encontrado.", e.getMessage());
     }
 
     private Item buildItem(Event event) {
