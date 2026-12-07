@@ -8,23 +8,19 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class EventMapper {
-    public Event toEntity(EventCreateDTO createEventDTO, User user) {
-        return Event.builder().clientName(createEventDTO.clientName()).
-                user(user).
-                contact(createEventDTO.contact()).
-                scheduledDate(createEventDTO.scheduledDate()).
-                build();
+    public Event toEntity(EventCreateDTO request, User user) {
+        return Event.create(request.clientName(), user, request.contact(), request.scheduledDate());
     }
 
-    public EventResponseDTO toResponseDto(Event eventEntity) {
+    public EventResponseDTO toResponseDto(Event request) {
         return new EventResponseDTO(
-                eventEntity.getId(),
-                eventEntity.getClientName(),
-                eventEntity.getTotalPrice(),
-                eventEntity.getContact(),
-                eventEntity.getContactLink(),
-                eventEntity.getScheduledDate(),
-                eventEntity.getStatus()
+                request.getId(),
+                request.getClientName(),
+                request.getTotalPrice(),
+                request.getContact(),
+                request.getContactLink(),
+                request.getScheduledDate(),
+                request.getStatus()
         );
     }
 }

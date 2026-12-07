@@ -4,7 +4,7 @@ import com.vesta.vesta_api.domain.user.model.User;
 import com.vesta.vesta_api.exception.BusinessRuleException;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.PositiveOrZero;
-import lombok.Builder;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLRestriction;
@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 
 @SQLRestriction("deleted_at IS NULL")
@@ -50,27 +50,34 @@ public class Event {
 
     private LocalDateTime deletedAt = null;
 
-    @Builder
-    public Event(String clientName, User user, String contact, LocalDate scheduledDate) {
+    private Event (String clientName, User user, String contact, LocalDate scheduledDate) {
         this.clientName = clientName;
         this.totalPrice = BigDecimal.ZERO;
         this.user = user;
-        validateContactPattern(contact);
         this.contact = contact;
         this.contactLink = createContactLink(contact);
-        validateScheduledDate(scheduledDate);
         this.scheduledDate = scheduledDate;
         this.status = EventStatus.QUOTE;
     }
 
-    public void renameClient(String name) {
-        if (name != null && !name.isBlank()) {
-            this.clientName = name;
+    public static Event create(String clientName, User user, String contact, LocalDate scheduledDate) {
+        clientName = validateClientName(clientName);
+        if (user == null) {
+            throw new BusinessRuleException("O evento deve pertencer a um usuário.");
+        }
+        validateContactPattern(contact);
+        validateScheduledDate(scheduledDate);
+        return new Event(clientName, user, contact, scheduledDate);
+    }
+
+    public void renameClient(String newName) {
+        if(newName != null) {
+            this.clientName = validateClientName(newName);
         }
     }
 
     public void changeContact(String contact) {
-        if (contact != null && !contact.isBlank()) {
+        if (contact != null) {
             validateContactPattern(contact);
             this.contact = contact;
             this.contactLink = createContactLink(contact);
@@ -90,6 +97,10 @@ public class Event {
 
     public void changeStatus(EventStatus status) {
 
+        if(this.status == null) {
+            throw new BusinessRuleException("A status não pode ser nulo.");
+        }
+
         if(!this.status.canTransitionTo(status)) {
             throw new BusinessRuleException(String.format("Você não pode alterar o status de %s para %s", this.status, status));
         }
@@ -98,18 +109,27 @@ public class Event {
             throw new BusinessRuleException(String.format("O estado atual já é %s", status));
         }
 
-        if(this.status == null) {
-            throw new BusinessRuleException("A data não pode ser nula.");
-        }
-
         this.status = status;
     }
 
-    private String createContactLink(String contact) {
+    private static String createContactLink(String contact) {
         return "wa.me/" + contact;
     }
 
-    private void validateScheduledDate(LocalDate scheduledDate) {
+    private static String validateClientName(String name) {
+        name =  (name == null)? null : name.trim();
+
+        if(name == null || name.isEmpty()) {
+            throw new BusinessRuleException("O nome do cliente não pode ser vazio.");
+        }
+        if(name.length() < 3 || name.length() > 100) {
+            throw new BusinessRuleException("O nome do cliente deve conter entre 3 e 100 caracteres.");
+        }
+
+        return name;
+    }
+
+    private static void validateScheduledDate(LocalDate scheduledDate) {
         if (scheduledDate == null) {
             throw new BusinessRuleException("A data não pode ser nula.");
         }
@@ -118,12 +138,12 @@ public class Event {
         }
     }
 
-    private void validateContactPattern(String contact) {
-        if(contact == null) {
-            throw new BusinessRuleException("O contato não pode ser nulo.");
+    private static void validateContactPattern(String contact) {
+        if(contact == null || contact.isEmpty()) {
+            throw new BusinessRuleException("O contato não pode ser vazio.");
         }
         if(!contact.matches("^[0-9]+$")) {
-            throw new BusinessRuleException("O contato deve conter apenas números");
+            throw new BusinessRuleException("O contato deve conter apenas números.");
         }
     }
 }
