@@ -7,6 +7,7 @@ import com.vesta.vesta_api.domain.item.service.ItemService;
 import com.vesta.vesta_api.domain.user.model.User;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -15,7 +16,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 
-@RequestMapping("api/v1/events")
+@RequestMapping("/api/v1/events")
 @RestController
 public class ItemController {
 
@@ -24,8 +25,7 @@ public class ItemController {
     @PostMapping("{eventId}/items")
     public ResponseEntity<ItemResponseDTO> create(@Valid @RequestBody ItemCreateDTO request, @PathVariable Long eventId,  @AuthenticationPrincipal User user) {
         ItemResponseDTO response = itemService.create(request, eventId, user);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping("{eventId}/items")

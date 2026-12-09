@@ -21,7 +21,7 @@ public class UserController {
     @PostMapping("/sign-up")
     public ResponseEntity<UserResponseDTO> signUp(@Valid @RequestBody SignUpDTO request) {
         UserResponseDTO response = userService.signUp(request);
-        return ResponseEntity.status(201).body(response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @PostMapping("/sign-in")
