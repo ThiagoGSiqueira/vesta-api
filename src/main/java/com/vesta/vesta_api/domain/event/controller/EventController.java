@@ -26,7 +26,7 @@ public class EventController {
 
     @PostMapping
     public ResponseEntity<EventResponseDTO> create(@Valid @RequestBody EventCreateDTO request, @AuthenticationPrincipal User user) {
-        EventResponseDTO response = eventService.createEvent(request, user);
+        EventResponseDTO response = eventService.create(request, user);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

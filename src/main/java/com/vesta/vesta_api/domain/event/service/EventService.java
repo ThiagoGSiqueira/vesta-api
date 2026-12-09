@@ -24,7 +24,7 @@ public class EventService {
     private final EventMapper eventMapper;
 
     @Transactional
-    public EventResponseDTO createEvent(EventCreateDTO request, User user) {
+    public EventResponseDTO create(EventCreateDTO request, User user) {
         Event event = eventMapper.toEntity(request, user);
         eventRepository.save(event);
         return eventMapper.toResponseDto(event);

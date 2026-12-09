@@ -56,7 +56,7 @@ public class EventServiceTest {
             return event;
         });
 
-        EventResponseDTO response = eventService.createEvent(request, USER);
+        EventResponseDTO response = eventService.create(request, USER);
 
         assertNotNull(response);
         assertEquals(1L, response.id());
