@@ -68,7 +68,7 @@ public class User implements UserDetails {
         return new User(name, email, encryptedPassword);
     }
 
-    public void renameClient(@Nullable String newName) {
+    public void rename(@Nullable String newName) {
         if (newName != null) {
             this.name = validateName(newName);
         }

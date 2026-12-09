@@ -57,7 +57,7 @@ public class UserService {
     public UserResponseDTO update(UserUpdateDTO request, Long id) {
         User user = findById(id);
 
-        user.renameClient(request.name());
+        user.rename(request.name());
         user.changeEmail(request.email());
         return userMapper.toResponseDto(user);
     }
