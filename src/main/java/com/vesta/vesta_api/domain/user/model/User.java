@@ -1,7 +1,8 @@
 package com.vesta.vesta_api.domain.user.model;
 
+import com.vesta.vesta_api.exception.BusinessRuleException;
 import jakarta.persistence.*;
-import lombok.Builder;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.SQLRestriction;
@@ -16,8 +17,10 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
+import java.util.regex.Pattern;
 
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Getter
 
 @NullMarked
@@ -25,6 +28,9 @@ import java.util.List;
 @Entity
 @Table(name = "users")
 public class User implements UserDetails {
+
+    private static final Pattern EMAIL = Pattern.compile("^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$");
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -47,34 +53,79 @@ public class User implements UserDetails {
     @Nullable
     private LocalDateTime deletedAt;
 
-
-    @Builder
-    public User(String name, String email, String password) {
+    private User(String name, String email, String password) {
         this.name = name;
         this.email = email;
         this.password = password;
         this.role = UserRole.ROLE_USER;
     }
 
-    public void renameClient(@Nullable String name) {
-        if (name != null && !name.isBlank()) {
-            this.name = name;
+    public static User create(String name, String email, String rawPassword, String encryptedPassword) {
+        name = validateName(name);
+        email = validateEmail(email);
+        validatePassword(rawPassword);
+
+        return new User(name, email, encryptedPassword);
+    }
+
+    public void renameClient(@Nullable String newName) {
+        if (newName != null) {
+            this.name = validateName(newName);
         }
     }
 
-    public void changeEmail(@Nullable String email) {
-        if(email != null && !email.isBlank()) {
-            this.email = email;
+    public void changeEmail(@Nullable String newEmail) {
+        if(newEmail != null) {
+            this.email = validateEmail(newEmail);
         }
     }
 
-    public void changePassword(String encrpytedPassword) {
-        this.password = encrpytedPassword;
+    public void changePassword(String rawPassword, String encryptedPassword) {
+        validatePassword(rawPassword);
+        this.password = encryptedPassword;
         this.passwordChangedAt = Instant.now().truncatedTo(ChronoUnit.SECONDS);
     }
 
     public void delete() {
         this.deletedAt = LocalDateTime.now();
+    }
+
+    private static String validateName(@Nullable String name) {
+        name = (name == null) ? null : name.trim();
+
+        if(name == null || name.isEmpty()) {
+            throw new BusinessRuleException("O nome do usuário não pode ser vazio.");
+        }
+        if(name.length() < 3 || name.length() > 100) {
+            throw new BusinessRuleException("O nome do usuário deve conter entre 3 e 100 caracteres.");
+        }
+
+        return name;
+    }
+
+    private static String validateEmail(@Nullable String email) {
+        email = (email == null) ? null : email.trim().toLowerCase(Locale.ROOT);
+
+        if(email == null  || email.isEmpty()) {
+            throw new BusinessRuleException("O email não pode ser vazio.");
+        }
+        if(email.length() > 100) {
+            throw new BusinessRuleException("O email deve conter no máximo 100 caracteres.");
+        }
+        if(!EMAIL.matcher(email).matches()) {
+            throw new BusinessRuleException("Informe um endereço de e-mail válido.");
+        }
+
+        return email;
+    }
+
+    private static void validatePassword(@Nullable String rawPassword) {
+        if(rawPassword == null  || rawPassword.isBlank()) {
+            throw new BusinessRuleException("A senha não pode ser vazia.");
+        }
+        if(rawPassword.length() < 8 || rawPassword.length() > 100) {
+            throw new BusinessRuleException("A senha deve conter entre 8 e 100 caracteres.");
+        }
     }
 
     @Override

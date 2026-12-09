@@ -75,7 +75,7 @@ public class UserService {
         if (!passwordEncoder.matches(request.currentPassword(), user.getPassword())) {
             throw new BusinessRuleException("A senha atual está incorreta.");
         } else {
-            user.changePassword(passwordEncoder.encode(request.newPassword()));
+            user.changePassword(request.newPassword(), passwordEncoder.encode(request.newPassword()));
         }
     }
 
