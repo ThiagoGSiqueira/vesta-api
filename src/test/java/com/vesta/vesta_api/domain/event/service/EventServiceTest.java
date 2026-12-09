@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 public class EventServiceTest {
 
-    private static final User USER = User.builder().name("userTest").email("test@gmail.com").password("test").build();
+    private static final User USER = User.create("userTest", "test@gmail.com", "rawPassword", "encryptedPassword");
     private static final String CLIENT_NAME = "clientTest";
     private static final String CONTACT = "12345678900";
     private static final LocalDate SCHEDULED_DATE = LocalDate.now().plusDays(30);
@@ -123,7 +123,7 @@ public class EventServiceTest {
 
     @Test
     void shouldReturnAllEvents() {
-        Event firstEvent = Event.builder().clientName(CLIENT_NAME).user(USER).contact(CONTACT).scheduledDate(SCHEDULED_DATE).build();
+        Event firstEvent = buildEvent();
         Event secondEvent = buildEvent();
         ReflectionTestUtils.setField(secondEvent, "clientName", "clientTest2");
 
@@ -211,6 +211,6 @@ public class EventServiceTest {
     }
 
     private Event buildEvent() {
-        return Event.builder().clientName(CLIENT_NAME).user(USER).contact(CONTACT).scheduledDate(SCHEDULED_DATE).build();
+        return Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
     }
 }
