@@ -84,7 +84,7 @@ public class ItemServiceTest {
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
-        verify(itemRepository, never()).save(any(Item.class));
+        verify(itemRepository, never()).save(any());
     }
 
     @Test

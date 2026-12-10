@@ -23,8 +23,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class EventServiceTest {
@@ -161,6 +160,7 @@ public class EventServiceTest {
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
+        verify(eventRepository, never()).save(any());
     }
 
     @Test
@@ -183,6 +183,7 @@ public class EventServiceTest {
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
+        verify(eventRepository, never()).save(any());
     }
 
     @Test
@@ -208,6 +209,7 @@ public class EventServiceTest {
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
+        verify(eventRepository, never()).save(any());
     }
 
     private Event buildEvent() {
