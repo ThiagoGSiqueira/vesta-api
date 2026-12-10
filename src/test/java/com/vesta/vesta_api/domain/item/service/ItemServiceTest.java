@@ -28,7 +28,6 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class ItemServiceTest {
 
-    private static final User USER = User.builder().name("userTest").email("test@gmail.com").password("test").build();
     private static final String ITEM_NAME = "itemTest";
     private static final BigDecimal UNIT_PRICE = new BigDecimal("50.00");
     private static final Integer QUANTITY = 2;
@@ -52,15 +51,16 @@ public class ItemServiceTest {
     void shouldCreateItem() {
         Event event = buildEvent();
         ItemCreateDTO request = new ItemCreateDTO(ITEM_NAME, UNIT_PRICE, QUANTITY);
+        User user = event.getUser();
 
-        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(eventService.findByIdAndUser(1L, user)).thenReturn(event);
         when(itemRepository.save(any(Item.class))).thenAnswer(invocation -> {
             Item item = invocation.getArgument(0);
             ReflectionTestUtils.setField(item, "id", 1L);
             return item;
         });
 
-        ItemResponseDTO response = itemService.create(request, 1L, USER);
+        ItemResponseDTO response = itemService.create(request, 1L, user);
 
         assertNotNull(response);
         assertEquals(1L, response.id());
@@ -75,30 +75,31 @@ public class ItemServiceTest {
     @Test
     void shouldThrowResourceNotFoundExceptionWhenEventDoesNotExistOnCreate() {
         ItemCreateDTO request = new ItemCreateDTO(ITEM_NAME, UNIT_PRICE, QUANTITY);
+        User user = buildUser();
 
-        when(eventService.findByIdAndUser(1L, USER)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
+        when(eventService.findByIdAndUser(1L, user)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
 
         ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
-                itemService.create(request, 1L, USER)
+                itemService.create(request, 1L, user)
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
-        verify(itemRepository, never()).save(any(Item.class));
+        verify(itemRepository, never()).save(any());
     }
 
     @Test
     void shouldReturnAllItemsByEventId() {
         Event event = buildEvent();
-        ReflectionTestUtils.setField(event, "id", 1L);
+        User user = event.getUser();
 
         Item firstItem = buildItem(event);
         Item secondItem = buildItem(event);
         ReflectionTestUtils.setField(secondItem, "name", "itemTest2");
 
-        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(eventService.findByIdAndUser(1L, user)).thenReturn(event);
         when(itemRepository.findByEventId(1L)).thenReturn(List.of(firstItem, secondItem));
 
-        List<ItemResponseDTO> response = itemService.findAllByEventId(1L, USER);
+        List<ItemResponseDTO> response = itemService.findAllByEventId(1L, user);
 
         assertEquals(2, response.size());
         assertEquals(ITEM_NAME, response.get(0).name());
@@ -107,10 +108,11 @@ public class ItemServiceTest {
 
     @Test
     void shouldThrowResourceNotFoundExceptionWhenEventDoesNotExistOnFindAll() {
-        when(eventService.findByIdAndUser(1L, USER)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
+        User user = buildUser();
+        when(eventService.findByIdAndUser(1L, user)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
 
         ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
-                itemService.findAllByEventId(1L, USER)
+                itemService.findAllByEventId(1L, user)
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
@@ -120,16 +122,15 @@ public class ItemServiceTest {
     @Test
     void shouldUpdateItem() {
         Event event = buildEvent();
-
+        User user = event.getUser();
         Item item = buildItem(event);
         ReflectionTestUtils.setField(item, "id", 1L);
-
         ItemUpdateDTO request = new ItemUpdateDTO("NewItemName", new BigDecimal("75.00"), 5);
 
-        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(eventService.findByIdAndUser(1L, user)).thenReturn(event);
         when(itemRepository.findByIdAndEventId(1L, 1L)).thenReturn(Optional.of(item));
 
-        ItemResponseDTO response = itemService.update(request, 1L, 1L, USER);
+        ItemResponseDTO response = itemService.update(request, 1L, 1L, user);
 
         assertEquals(1L, response.id());
         assertEquals("NewItemName", response.name());
@@ -140,11 +141,12 @@ public class ItemServiceTest {
     @Test
     void shouldThrowResourceNotFoundExceptionWhenEventDoesNotExistOnUpdate() {
         ItemUpdateDTO request = new ItemUpdateDTO("NewItemName", new BigDecimal("75.00"), 5);
+        User user = buildUser();
 
-        when(eventService.findByIdAndUser(1L, USER)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
+        when(eventService.findByIdAndUser(1L, user)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
 
         ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
-                itemService.update(request, 1L, 1L, USER)
+                itemService.update(request, 1L, 1L, user)
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
@@ -154,15 +156,15 @@ public class ItemServiceTest {
     @Test
     void shouldThrowResourceNotFoundExceptionWhenItemDoesNotExistOnUpdate() {
         Event event = buildEvent();
-        ReflectionTestUtils.setField(event, "id", 1L);
+        User user = event.getUser();
 
         ItemUpdateDTO request = new ItemUpdateDTO("NewItemName", new BigDecimal("75.00"), 5);
 
-        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(eventService.findByIdAndUser(1L, user)).thenReturn(event);
         when(itemRepository.findByIdAndEventId(1L, 1L)).thenReturn(Optional.empty());
 
         ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
-                itemService.update(request, 1L, 1L, USER)
+                itemService.update(request, 1L, 1L, user)
         );
 
         assertEquals("Item não encontrado.", e.getMessage());
@@ -171,24 +173,25 @@ public class ItemServiceTest {
     @Test
     void shouldDeleteItem() {
         Event event = buildEvent();
-        ReflectionTestUtils.setField(event, "id", 1L);
-
+        User user = event.getUser();
         Item item = buildItem(event);
 
-        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(eventService.findByIdAndUser(1L, user)).thenReturn(event);
         when(itemRepository.findByIdAndEventId(1L, 1L)).thenReturn(Optional.of(item));
 
-        itemService.delete(1L, 1L, USER);
+        itemService.delete(1L, 1L, user);
 
         verify(itemRepository).delete(item);
     }
 
     @Test
     void shouldThrowResourceNotFoundExceptionWhenEventDoesNotExistOnDelete() {
-        when(eventService.findByIdAndUser(1L, USER)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
+        User user = buildUser();
+
+        when(eventService.findByIdAndUser(1L, user)).thenThrow(new ResourceNotFoundException("Evento não encontrado."));
 
         ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
-                itemService.delete(1L, 1L, USER)
+                itemService.delete(1L, 1L, user)
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
@@ -198,13 +201,14 @@ public class ItemServiceTest {
     @Test
     void shouldThrowResourceNotFoundExceptionWhenItemDoesNotExistOnDelete() {
         Event event = buildEvent();
+        User user = event.getUser();
         ReflectionTestUtils.setField(event, "id", 1L);
 
-        when(eventService.findByIdAndUser(1L, USER)).thenReturn(event);
+        when(eventService.findByIdAndUser(1L, user)).thenReturn(event);
         when(itemRepository.findByIdAndEventId(1L, 1L)).thenReturn(Optional.empty());
 
         ResourceNotFoundException e = assertThrows(ResourceNotFoundException.class, () ->
-                itemService.delete(1L, 1L, USER)
+                itemService.delete(1L, 1L, user)
         );
 
         assertEquals("Item não encontrado.", e.getMessage());
@@ -216,13 +220,14 @@ public class ItemServiceTest {
     }
 
     private Event buildEvent() {
-        Event event = Event.builder()
-                .clientName("clientTest")
-                .user(USER)
-                .contact("12345678900")
-                .scheduledDate(LocalDate.now().plusDays(30))
-                .build();
+        User user = buildUser();
+        Event event = Event.create("clientTest", user, "12345678900", LocalDate.now().plusDays(30));
         ReflectionTestUtils.setField(event, "id", 1L);
         return event;
     }
+
+    private User buildUser() {
+        return User.create("userTest", "test@gmaill.com", "rawPassword", "encryptedPassword");
+    }
+
 }

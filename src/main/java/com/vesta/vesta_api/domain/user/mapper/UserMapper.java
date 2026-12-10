@@ -9,25 +9,21 @@ import org.springframework.stereotype.Component;
 @Component
 public class UserMapper {
 
-    public User toEntity(SignUpDTO signUpDTO, String encryptedPassword) {
-        return User.builder()
-                .name(signUpDTO.name())
-                .email(signUpDTO.email())
-                .password(encryptedPassword)
-                .build();
+    public User toEntity(SignUpDTO request, String encryptedPassword) {
+        return User.create(request.name(), request.email(), request.password(), encryptedPassword);
     }
 
-    public UserResponseDTO toResponseDto(User userEntity) {
-        return new UserResponseDTO(userEntity.getId(),
-                userEntity.getName(),
-                userEntity.getEmail());
+    public UserResponseDTO toResponseDto(User request) {
+        return new UserResponseDTO(request.getId(),
+                request.getName(),
+                request.getEmail());
     }
 
-    public AuthResponseDTO toSignInResponseDto(User userEntity, String token) {
+    public AuthResponseDTO toSignInResponseDto(User request, String token) {
         return new AuthResponseDTO(
-                userEntity.getId(),
-                userEntity.getName(),
-                userEntity.getEmail(),
+                request.getId(),
+                request.getName(),
+                request.getEmail(),
                 token
         );
     }

@@ -31,8 +31,8 @@ public class UserServiceTest {
 
     private static final String USERNAME = "Test";
     private static final String EMAIL = "test@test.com";
-    private static final String PASSWORD = "test";
-    private static final String ENCODED_PASSWORD = "encodedPassword";
+    private static final String RAW_PASSWORD = "rawPassword";
+    private static final String ENCRYPTED_PASSWORD = "encryptedPassword";
 
     @Mock
     private UserRepository userRepository;
@@ -51,9 +51,9 @@ public class UserServiceTest {
 
     @Test
     void shouldReturnSignUpResponseDTO() {
-        SignUpDTO request = new SignUpDTO(USERNAME, EMAIL, PASSWORD);
+        SignUpDTO request = new SignUpDTO(USERNAME, EMAIL, RAW_PASSWORD);
 
-        when(passwordEncoder.encode(PASSWORD)).thenReturn(ENCODED_PASSWORD);
+        when(passwordEncoder.encode(RAW_PASSWORD)).thenReturn(ENCRYPTED_PASSWORD);
         when(userRepository.save(any(User.class))).thenAnswer(invocation -> {
             User user = invocation.getArgument(0);
             ReflectionTestUtils.setField(user, "id", 1L);
@@ -72,7 +72,7 @@ public class UserServiceTest {
 
     @Test
     void shouldThrowEmailAlreadyExistsException() {
-        SignUpDTO request = new SignUpDTO(USERNAME, EMAIL, PASSWORD);
+        SignUpDTO request = new SignUpDTO(USERNAME, EMAIL, RAW_PASSWORD);
 
         when(userRepository.existsByEmail(EMAIL)).thenReturn(true);
 
@@ -83,22 +83,15 @@ public class UserServiceTest {
 
     @Test
     void shouldReturnAuthResponseDTO() {
-        SignInDTO request = new SignInDTO(EMAIL, PASSWORD);
+        SignInDTO request = new SignInDTO(EMAIL, RAW_PASSWORD);
         String token = "false-jwt-token";
+        User user = buildUser();
+        ReflectionTestUtils.setField(user, "id", 1L);
 
-        when(userRepository.findByEmail(EMAIL)).thenAnswer(invocation -> {
-            User user = User.builder().name(USERNAME).
-                    email(EMAIL).
-                    password(ENCODED_PASSWORD).
-                    build();
-            ReflectionTestUtils.setField(user, "id", 1L);
-
-            return Optional.of(user);
-        });
+        when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(user));
 
         when(tokenService.generateToken(any(User.class))).thenReturn(token);
-        when(passwordEncoder.matches(PASSWORD, ENCODED_PASSWORD)).thenReturn(true);
-
+        when(passwordEncoder.matches(RAW_PASSWORD, ENCRYPTED_PASSWORD)).thenReturn(true);
 
         AuthResponseDTO response = userService.signIn(request);
 
@@ -111,7 +104,7 @@ public class UserServiceTest {
 
     @Test
     void shouldThrowInvalidCredentialsExceptionWhenUserNotFound() {
-        SignInDTO request = new SignInDTO(EMAIL, PASSWORD);
+        SignInDTO request = new SignInDTO(EMAIL, RAW_PASSWORD);
 
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.empty());
 
@@ -123,15 +116,18 @@ public class UserServiceTest {
 
     @Test
     void shouldThrowInvalidCredentialsExceptionWhenPasswordNotMatches() {
-        SignInDTO request = new SignInDTO(EMAIL, PASSWORD);
-
+        SignInDTO request = new SignInDTO(EMAIL, RAW_PASSWORD);
 
         when(userRepository.findByEmail(EMAIL)).thenReturn(Optional.of(
-                User.builder().name(USERNAME).email(EMAIL).password(ENCODED_PASSWORD).build()
+                buildUser()
         ));
-        when(passwordEncoder.matches(PASSWORD, ENCODED_PASSWORD)).thenReturn(false);
+        when(passwordEncoder.matches(RAW_PASSWORD, ENCRYPTED_PASSWORD)).thenReturn(false);
 
         InvalidCredentialsException e = assertThrows(InvalidCredentialsException.class, () -> userService.signIn(request));
         assertEquals("Email ou senha incorretos.", e.getMessage());
+    }
+
+    private User buildUser() {
+        return User.create(USERNAME, EMAIL, RAW_PASSWORD, ENCRYPTED_PASSWORD);
     }
 }

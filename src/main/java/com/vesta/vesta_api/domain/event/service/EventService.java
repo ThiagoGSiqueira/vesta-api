@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -24,7 +25,7 @@ public class EventService {
     private final EventMapper eventMapper;
 
     @Transactional
-    public EventResponseDTO createEvent(EventCreateDTO request, User user) {
+    public EventResponseDTO create(EventCreateDTO request, User user) {
         Event event = eventMapper.toEntity(request, user);
         eventRepository.save(event);
         return eventMapper.toResponseDto(event);
@@ -73,6 +74,12 @@ public class EventService {
         Event event = findByIdAndUser(id, user);
         event.changeStatus(request.status());
         return eventMapper.toResponseDto(event);
+    }
+
+    @Transactional
+    public void recalculateTotalPrice(Long id, User user, BigDecimal totalPrice) {
+        Event event = findByIdAndUser(id, user);
+        event.recalculateTotalPrice(totalPrice);
     }
 
     public Event findByIdAndUser(Long id, User user) {

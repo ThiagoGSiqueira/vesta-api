@@ -18,7 +18,7 @@ import java.util.List;
 
 @RequiredArgsConstructor
 
-@RequestMapping("api/v1/events")
+@RequestMapping("/api/v1/events")
 @RestController
 public class EventController {
 
@@ -26,7 +26,7 @@ public class EventController {
 
     @PostMapping
     public ResponseEntity<EventResponseDTO> create(@Valid @RequestBody EventCreateDTO request, @AuthenticationPrincipal User user) {
-        EventResponseDTO response = eventService.createEvent(request, user);
+        EventResponseDTO response = eventService.create(request, user);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

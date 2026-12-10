@@ -23,13 +23,12 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class EventServiceTest {
 
-    private static final User USER = User.builder().name("userTest").email("test@gmail.com").password("test").build();
+    private static final User USER = User.create("userTest", "test@gmail.com", "rawPassword", "encryptedPassword");
     private static final String CLIENT_NAME = "clientTest";
     private static final String CONTACT = "12345678900";
     private static final LocalDate SCHEDULED_DATE = LocalDate.now().plusDays(30);
@@ -56,7 +55,7 @@ public class EventServiceTest {
             return event;
         });
 
-        EventResponseDTO response = eventService.createEvent(request, USER);
+        EventResponseDTO response = eventService.create(request, USER);
 
         assertNotNull(response);
         assertEquals(1L, response.id());
@@ -123,7 +122,7 @@ public class EventServiceTest {
 
     @Test
     void shouldReturnAllEvents() {
-        Event firstEvent = Event.builder().clientName(CLIENT_NAME).user(USER).contact(CONTACT).scheduledDate(SCHEDULED_DATE).build();
+        Event firstEvent = buildEvent();
         Event secondEvent = buildEvent();
         ReflectionTestUtils.setField(secondEvent, "clientName", "clientTest2");
 
@@ -161,6 +160,7 @@ public class EventServiceTest {
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
+        verify(eventRepository, never()).save(any());
     }
 
     @Test
@@ -183,6 +183,7 @@ public class EventServiceTest {
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
+        verify(eventRepository, never()).save(any());
     }
 
     @Test
@@ -208,9 +209,10 @@ public class EventServiceTest {
         );
 
         assertEquals("Evento não encontrado.", e.getMessage());
+        verify(eventRepository, never()).save(any());
     }
 
     private Event buildEvent() {
-        return Event.builder().clientName(CLIENT_NAME).user(USER).contact(CONTACT).scheduledDate(SCHEDULED_DATE).build();
+        return Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
     }
 }
