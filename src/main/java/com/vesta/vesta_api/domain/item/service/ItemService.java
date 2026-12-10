@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RequiredArgsConstructor
@@ -30,6 +31,7 @@ public class ItemService {
         Event event = eventService.findByIdAndUser(eventId, user);
         Item item = itemMapper.toEntity(request, event);
         itemRepository.save(item);
+        eventService.recalculateTotalPrice(eventId, user, sumAllItemsByEventId(eventId));
 
         return itemMapper.toResponseDto(item);
     }
@@ -50,6 +52,8 @@ public class ItemService {
         item.changeUnitPrice(request.unitPrice());
         item.changeQuantity(request.quantity());
 
+        eventService.recalculateTotalPrice(eventId, user, sumAllItemsByEventId(eventId));
+
         return itemMapper.toResponseDto(item);
     }
 
@@ -58,6 +62,19 @@ public class ItemService {
         Event event = eventService.findByIdAndUser(eventId, user);
         Item item = findByIdAndEventId(itemId, event.getId());
         itemRepository.delete(item);
+        eventService.recalculateTotalPrice(eventId, user, sumAllItemsByEventId(eventId));
+    }
+
+    private BigDecimal sumAllItemsByEventId(Long eventId) {
+        List<Item> items = itemRepository.findByEventId(eventId);
+        BigDecimal total = BigDecimal.ZERO;
+        for (Item item : items) {
+            if (item.getSubtotal() != null) {
+                total = total.add(item.getSubtotal());
+            }
+        }
+
+        return total;
     }
 
     public Item findByIdAndEventId(Long itemId, Long eventId) {

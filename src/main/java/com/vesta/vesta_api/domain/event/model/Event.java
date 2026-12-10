@@ -3,7 +3,6 @@ package com.vesta.vesta_api.domain.event.model;
 import com.vesta.vesta_api.domain.user.model.User;
 import com.vesta.vesta_api.exception.BusinessRuleException;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.PositiveOrZero;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -27,7 +26,6 @@ public class Event {
     @Column(nullable = false, length = 100)
     private String clientName;
 
-    @PositiveOrZero
     @Column(nullable = false, precision = 10, scale = 2)
     private BigDecimal totalPrice;
 
@@ -110,6 +108,13 @@ public class Event {
         }
 
         this.status = status;
+    }
+
+    public void recalculateTotalPrice(BigDecimal totalPrice) {
+        if (totalPrice == null || totalPrice.compareTo(BigDecimal.ZERO) < 0) {
+            throw new BusinessRuleException("O valor total do evento não pode ser nulo ou negativo.");
+        }
+        this.totalPrice = totalPrice;
     }
 
     private static String createContactLink(String contact) {
