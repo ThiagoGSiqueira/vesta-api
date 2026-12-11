@@ -62,6 +62,23 @@ public class UserTest {
         assertEquals(NAME, user.getName());
     }
 
+    @Test
+    void shouldUpdateEmail() {
+        User user = User.create(NAME, EMAIL, RAW_PASSWORD, ENCRYPTED_PASSWORD);
+
+        user.changeEmail("NEWTEST@email.com");
+
+        assertEquals("newtest@email.com", user.getEmail());
+    }
+
+    @Test
+    void shouldNotUpdateEmailWhenNewEmailIsNull() {
+        User user = User.create(NAME, EMAIL, RAW_PASSWORD, ENCRYPTED_PASSWORD);
+
+        user.changeEmail(null);
+
+        assertEquals(EMAIL, user.getEmail());
+    }
 
     private static Stream<String> invalidNameProvider() {
         return Stream.of(
