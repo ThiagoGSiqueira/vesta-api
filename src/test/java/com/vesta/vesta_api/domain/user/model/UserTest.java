@@ -7,8 +7,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class UserTest {
 
@@ -89,7 +88,14 @@ public class UserTest {
         assertEquals("newEncryptedPassword", user.getPassword());
     }
 
+    @Test
+    void shouldDeleteUser(){
+        User user = User.create(NAME, EMAIL, RAW_PASSWORD, ENCRYPTED_PASSWORD);
 
+        user.delete();
+
+        assertNotNull(user.getDeletedAt());
+    }
 
     private static Stream<String> invalidNameProvider() {
         return Stream.of(
