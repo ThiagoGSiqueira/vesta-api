@@ -80,6 +80,17 @@ public class UserTest {
         assertEquals(EMAIL, user.getEmail());
     }
 
+    @Test
+    void shouldUpdatePassword() {
+        User user = User.create(NAME, EMAIL, RAW_PASSWORD, ENCRYPTED_PASSWORD);
+
+        user.changePassword("newRawPassword", "newEncryptedPassword");
+
+        assertEquals("newEncryptedPassword", user.getPassword());
+    }
+
+
+
     private static Stream<String> invalidNameProvider() {
         return Stream.of(
                 null,
