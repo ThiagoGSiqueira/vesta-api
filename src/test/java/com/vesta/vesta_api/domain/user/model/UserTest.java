@@ -44,6 +44,25 @@ public class UserTest {
         assertThrows(BusinessRuleException.class, () -> User.create(NAME, EMAIL, invalidPassword, ENCRYPTED_PASSWORD));
     }
 
+    @Test
+    void shouldUpdateName() {
+        User user = User.create(NAME, EMAIL, RAW_PASSWORD, ENCRYPTED_PASSWORD);
+
+        user.rename("newName");
+
+        assertEquals("newName", user.getName());
+    }
+
+    @Test
+    void shouldNotUpdateNameWhenNewNameIsNull() {
+        User user = User.create(NAME, EMAIL, RAW_PASSWORD, ENCRYPTED_PASSWORD);
+
+        user.rename(null);
+
+        assertEquals(NAME, user.getName());
+    }
+
+
     private static Stream<String> invalidNameProvider() {
         return Stream.of(
                 null,
