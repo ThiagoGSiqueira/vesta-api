@@ -9,8 +9,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import java.time.LocalDate;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 
 public class EventTest {
 
@@ -104,6 +103,15 @@ public class EventTest {
         event.reschedule(null);
 
         assertEquals(SCHEDULED_DATE, event.getScheduledDate());
+    }
+
+    @Test
+    void shouldDeleteUser() {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        event.delete();
+
+        assertNotNull(event.getDeletedAt());
     }
 
     private static Stream<String> invalidClientNameProvider() {
