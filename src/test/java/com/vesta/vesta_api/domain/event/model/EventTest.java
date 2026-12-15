@@ -70,6 +70,25 @@ public class EventTest {
         assertEquals(CLIENT_NAME, event.getClientName());
     }
 
+    @Test
+    void shouldUpdateContact() {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        event.changeContact("12345678910");
+
+        assertEquals("12345678910", event.getContact());
+    }
+
+    @Test
+    void shouldNotUpdateWhenNewContactIsNull() {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        event.changeContact(null);
+
+        assertEquals(CONTACT, event.getContact());
+    }
+
+
     private static Stream<String> invalidClientNameProvider() {
         return Stream.of(
                 null,
