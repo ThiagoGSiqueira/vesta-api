@@ -33,7 +33,7 @@ public class Event {
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
 
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 11)
     private String contact;
 
     @Column(nullable = false)
@@ -144,8 +144,11 @@ public class Event {
     }
 
     private static void validateContactPattern(String contact) {
-        if(contact == null || contact.isEmpty()) {
+        if(contact == null || contact.isBlank()) {
             throw new BusinessRuleException("O contato não pode ser vazio.");
+        }
+        if(contact.length() != 11) {
+            throw new BusinessRuleException("O contato deve ter 11 caracteres.");
         }
         if(!contact.matches("^[0-9]+$")) {
             throw new BusinessRuleException("O contato deve conter apenas números.");

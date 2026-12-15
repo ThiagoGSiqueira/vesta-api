@@ -12,7 +12,7 @@ public record EventCreateDTO(
 
         @NotBlank(message = "O contato do cliente não pode ser vazio.")
         @Pattern(regexp = "^[0-9]+$", message = "O contato deve conter apenas números.")
-        @Size(min = 11, max = 15, message = "O contato deve conter entre 11 e 15 caracteres.")
+        @Size(min = 11, max = 11, message = "O contato deve ter 11 caracteres.")
         String contact,
 
         @NotNull(message = "A data de agendamento não deve ser vazia.")
