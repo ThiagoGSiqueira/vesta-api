@@ -52,6 +52,24 @@ public class EventTest {
         assertThrows(BusinessRuleException.class, () -> Event.create(CLIENT_NAME, USER, CONTACT, invalidDate));
     }
 
+    @Test
+    void shouldUpdateClientName() {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        event.renameClient("newName");
+
+        assertEquals("newName", event.getClientName());
+    }
+
+    @Test
+    void shouldNotUpdateWhenNewNameIsNull() {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        event.renameClient(null);
+
+        assertEquals(CLIENT_NAME, event.getClientName());
+    }
+
     private static Stream<String> invalidClientNameProvider() {
         return Stream.of(
                 null,
