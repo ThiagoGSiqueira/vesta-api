@@ -88,6 +88,23 @@ public class EventTest {
         assertEquals(CONTACT, event.getContact());
     }
 
+    @Test
+    void shouldReschedule() {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+        LocalDate newDate = LocalDate.now().plusYears(1);
+        event.reschedule(LocalDate.now().plusYears(1));
+
+        assertEquals(newDate, event.getScheduledDate());
+    }
+
+    @Test
+    void shouldNotReschedule() {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        event.reschedule(null);
+
+        assertEquals(SCHEDULED_DATE, event.getScheduledDate());
+    }
 
     private static Stream<String> invalidClientNameProvider() {
         return Stream.of(
