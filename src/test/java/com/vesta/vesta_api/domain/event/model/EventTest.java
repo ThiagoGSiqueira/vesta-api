@@ -4,7 +4,9 @@ import com.vesta.vesta_api.domain.user.model.User;
 import com.vesta.vesta_api.exception.BusinessRuleException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import java.time.LocalDate;
 import java.util.stream.Stream;
@@ -114,6 +116,25 @@ public class EventTest {
         assertNotNull(event.getDeletedAt());
     }
 
+    @ParameterizedTest
+    @MethodSource("validStatusTransitionsProvider")
+    void shouldChangeStatus(EventStatus currentStatus, EventStatus newStatus) {
+        Event event = createEventWithStatus(currentStatus);
+
+        event.changeStatus(newStatus);
+
+        assertEquals(newStatus, event.getStatus());
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidStatusTransitionProvider")
+    void shouldThrowBusinessRuleExceptionWhenStatusTransitionIsInvalid(EventStatus currentStatus, EventStatus newStatus) {
+        Event event = createEventWithStatus(currentStatus);
+
+        assertThrows(BusinessRuleException.class, () -> event.changeStatus(newStatus));
+    }
+
+
     private static Stream<String> invalidClientNameProvider() {
         return Stream.of(
                 null,
@@ -140,5 +161,39 @@ public class EventTest {
                 null,
                 LocalDate.of(2020, 1, 1)
         );
+    }
+
+    private static Stream<Arguments> invalidStatusTransitionProvider() {
+        return Stream.of(
+                Arguments.of(EventStatus.QUOTE, EventStatus.COMPLETED),
+                Arguments.of(EventStatus.CONFIRMED, EventStatus.QUOTE),
+                Arguments.of(EventStatus.COMPLETED, EventStatus.CANCELED),
+                Arguments.of(EventStatus.COMPLETED, EventStatus.QUOTE),
+                Arguments.of(EventStatus.COMPLETED, EventStatus.CONFIRMED),
+                Arguments.of(EventStatus.CANCELED, EventStatus.COMPLETED),
+                Arguments.of(EventStatus.CANCELED, EventStatus.QUOTE),
+                Arguments.of(EventStatus.CANCELED, EventStatus.CONFIRMED),
+                Arguments.of(EventStatus.QUOTE, EventStatus.QUOTE),
+                Arguments.of(EventStatus.CONFIRMED, EventStatus.CONFIRMED),
+                Arguments.of(EventStatus.COMPLETED, EventStatus.COMPLETED),
+                Arguments.of(EventStatus.CANCELED, EventStatus.CANCELED)
+        );
+    }
+
+    private static Stream<Arguments> validStatusTransitionsProvider() {
+        return Stream.of(
+                Arguments.of(EventStatus.QUOTE, EventStatus.CONFIRMED),
+                Arguments.of(EventStatus.QUOTE, EventStatus.CANCELED),
+                Arguments.of(EventStatus.CONFIRMED, EventStatus.COMPLETED),
+                Arguments.of(EventStatus.CONFIRMED, EventStatus.CANCELED)
+        );
+    }
+
+    private Event createEventWithStatus(EventStatus currentStatus) {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        ReflectionTestUtils.setField(event, "status", currentStatus);
+
+        return event;
     }
 }
