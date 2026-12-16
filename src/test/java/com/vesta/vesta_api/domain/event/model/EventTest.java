@@ -6,8 +6,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.NullSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.stream.Stream;
 
@@ -134,6 +137,23 @@ public class EventTest {
         assertThrows(BusinessRuleException.class, () -> event.changeStatus(newStatus));
     }
 
+    @Test
+    void shouldRecalculateTotalPrice() {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        event.recalculateTotalPrice(BigDecimal.valueOf(100.00));
+
+        assertEquals(BigDecimal.valueOf(100.00), event.getTotalPrice());
+    }
+
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = {"-1"})
+    void shouldThrowBusinessRuleExceptionWhenInvalidTotalPrice(BigDecimal totalPrice) {
+        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+
+        assertThrows(BusinessRuleException.class, () -> event.recalculateTotalPrice(totalPrice));
+    }
 
     private static Stream<String> invalidClientNameProvider() {
         return Stream.of(
