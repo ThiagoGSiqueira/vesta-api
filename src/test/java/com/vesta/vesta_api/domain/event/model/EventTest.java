@@ -25,34 +25,37 @@ public class EventTest {
 
     @Test
     void shouldCreateEvent() {
-        Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
+        Event event = Event.create(" clientTest ", USER, CONTACT, SCHEDULED_DATE);
 
         assertEquals(CLIENT_NAME, event.getClientName());
+        assertEquals(BigDecimal.ZERO, event.getTotalPrice());
         assertEquals(USER.getEmail(), event.getUser().getEmail());
         assertEquals(CONTACT, event.getContact());
+        assertEquals("wa.me/" + CONTACT, event.getContactLink());
         assertEquals(SCHEDULED_DATE, event.getScheduledDate());
+        assertEquals(EventStatus.QUOTE, event.getStatus());
     }
 
     @ParameterizedTest
     @MethodSource("invalidClientNameProvider")
-    void shouldThrowBusinessExceptionWhenInvalidClientName(String invalidName) {
+    void shouldThrowBusinessRuleExceptionWhenInvalidClientName(String invalidName) {
         assertThrows(BusinessRuleException.class, () -> Event.create(invalidName, USER, CONTACT, SCHEDULED_DATE));
     }
 
     @Test
-    void shouldThrowBusinessExceptionWhenUserIsNull() {
+    void shouldThrowBusinessRuleExceptionWhenUserIsNull() {
         assertThrows(BusinessRuleException.class, () -> Event.create(CLIENT_NAME, null, CONTACT, SCHEDULED_DATE));
     }
 
     @ParameterizedTest
     @MethodSource("invalidContactProvider")
-    void shouldThrowBusinessExceptionWhenInvalidContact(String invalidContact) {
+    void shouldThrowBusinessRuleExceptionWhenInvalidContact(String invalidContact) {
         assertThrows(BusinessRuleException.class, () -> Event.create(CLIENT_NAME, USER, invalidContact, SCHEDULED_DATE));
     }
 
     @ParameterizedTest
     @MethodSource("invalidDateProvider")
-    void shouldThrowBusinessExceptionWhenInvalidDate(LocalDate invalidDate) {
+    void shouldThrowBusinessRuleExceptionWhenInvalidDate(LocalDate invalidDate) {
         assertThrows(BusinessRuleException.class, () -> Event.create(CLIENT_NAME, USER, CONTACT, invalidDate));
     }
 
@@ -81,6 +84,7 @@ public class EventTest {
         event.changeContact("12345678910");
 
         assertEquals("12345678910", event.getContact());
+        assertEquals("wa.me/" + event.getContact(), event.getContactLink());
     }
 
     @Test
@@ -96,7 +100,7 @@ public class EventTest {
     void shouldReschedule() {
         Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
         LocalDate newDate = LocalDate.now().plusYears(1);
-        event.reschedule(LocalDate.now().plusYears(1));
+        event.reschedule(newDate);
 
         assertEquals(newDate, event.getScheduledDate());
     }
@@ -111,7 +115,7 @@ public class EventTest {
     }
 
     @Test
-    void shouldDeleteUser() {
+    void shouldDeleteEvent() {
         Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
 
         event.delete();
@@ -130,20 +134,21 @@ public class EventTest {
     }
 
     @ParameterizedTest
-    @MethodSource("invalidStatusTransitionProvider")
+    @MethodSource("invalidStatusTransitionsProvider")
     void shouldThrowBusinessRuleExceptionWhenStatusTransitionIsInvalid(EventStatus currentStatus, EventStatus newStatus) {
         Event event = createEventWithStatus(currentStatus);
 
         assertThrows(BusinessRuleException.class, () -> event.changeStatus(newStatus));
     }
 
-    @Test
-    void shouldRecalculateTotalPrice() {
+    @ParameterizedTest
+    @ValueSource(strings = {"0.00", "100.00"})
+    void shouldRecalculateTotalPrice(BigDecimal value) {
         Event event = Event.create(CLIENT_NAME, USER, CONTACT, SCHEDULED_DATE);
 
-        event.recalculateTotalPrice(BigDecimal.valueOf(100.00));
+        event.recalculateTotalPrice(value);
 
-        assertEquals(BigDecimal.valueOf(100.00), event.getTotalPrice());
+        assertEquals(value, event.getTotalPrice());
     }
 
     @ParameterizedTest
@@ -183,8 +188,9 @@ public class EventTest {
         );
     }
 
-    private static Stream<Arguments> invalidStatusTransitionProvider() {
+    private static Stream<Arguments> invalidStatusTransitionsProvider() {
         return Stream.of(
+                Arguments.of(EventStatus.QUOTE, null),
                 Arguments.of(EventStatus.QUOTE, EventStatus.COMPLETED),
                 Arguments.of(EventStatus.CONFIRMED, EventStatus.QUOTE),
                 Arguments.of(EventStatus.COMPLETED, EventStatus.CANCELED),
